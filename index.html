@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<title>الرقابة و التفتيش - مقاطعة السمو</title>
+<link rel="icon" href="icon.png" type="image/x-icon">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body oncontextmenu="return false" oncopy="return false" style="user-select:none; -moz-user-select:none; -webkit-user-select:none;">
+<p>مقاطعة السمو <img src="icon.png" alt="" style="width:30px; vertical-align:middle;"></p>
+
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#111827;
+  --soft:#1f2937;
+  --border:#2b3442;
+  --accent:#3b82f6;
+  --danger:#ef4444;
+  --success:#22c55e;
+  --text:#e5e7eb;
+  --muted:#9ca3af;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:'Cairo', sans-serif;
+}
+
+body{
+  margin:0;
+  background:linear-gradient(135deg,#020617,#0f172a);
+  color:var(--text);
+}
+
+/* ===== تسجيل الدخول ===== */
+.login-container,.main-container{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  flex-direction:column;
+}
+
+.login-box{
+  background:var(--card);
+  padding:35px;
+  border-radius:22px;
+  width:360px;
+  box-shadow:0 25px 60px rgba(0,0,0,.6);
+}
+
+.login-box h2{
+  text-align:center;
+  margin-bottom:20px;
+  font-weight:700;
+}
+
+input,select{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border:none;
+  border-radius:12px;
+  background:var(--soft);
+  color:var(--text);
+  outline:none;
+  font-size:14px;
+}
+
+input::placeholder{
+  color:var(--muted);
+}
+
+button{
+  padding:12px 18px;
+  border:none;
+  border-radius:12px;
+  background:var(--accent);
+  color:white;
+  cursor:pointer;
+  font-weight:600;
+  transition:.2s;
+}
+
+button:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 20px rgba(59,130,246,.4);
+}
+
+/* ===== الصفحة الرئيسية ===== */
+.main-container{
+  padding:30px;
+}
+
+.main-container h2{
+  margin-bottom:10px;
+}
+
+.main-container > div:first-of-type{
+  margin-bottom:20px;
+  display:flex;
+  gap:10px;
+}
+
+/* ===== البحث ===== */
+.search-box{
+  margin:20px 0;
+}
+
+.search-box input{
+  width:360px;
+  text-align:center;
+  font-size:15px;
+}
+
+/* ===== الفلاتر ===== */
+.filter-buttons{
+  margin-bottom:15px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  justify-content:center;
+}
+
+.filter-buttons button{
+  background:var(--soft);
+  font-size:13px;
+  padding:8px 14px;
+}
+
+.filter-buttons button:hover{
+  background:var(--accent);
+}
+
+/* ===== الجدول ===== */
+table{
+  width:100%;
+  max-width:1100px;
+  border-collapse:collapse;
+  background:var(--card);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 15px 40px rgba(0,0,0,.5);
+}
+
+th,td{
+  padding:14px;
+  text-align:center;
+}
+
+th{
+  background:var(--soft);
+  font-weight:700;
+}
+
+tr{
+  border-bottom:1px solid var(--border);
+}
+
+tr:last-child{
+  border-bottom:none;
+}
+
+tr:hover{
+  background:#1f2937;
+}
+
+td button{
+  background:transparent;
+  padding:6px 10px;
+  box-shadow:none;
+}
+
+td button:hover{
+  background:var(--soft);
+}
+
+/* ===== النوافذ ===== */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(2,6,23,.75);
+  backdrop-filter:blur(4px);
+  justify-content:center;
+  align-items:center;
+  z-index:999;
+}
+
+.modal-box{
+  background:var(--card);
+  padding:30px;
+  border-radius:22px;
+  width:340px;
+  text-align:center;
+  box-shadow:0 30px 80px rgba(0,0,0,.7);
+}
+
+.modal-box h3{
+  margin-top:0;
+}
+
+.modal-box button{
+  width:100%;
+  margin-top:10px;
+}
+
+.modal-box button:last-child{
+  background:var(--soft);
+  box-shadow:none;
+}
+</style>
+
+<!-- تسجيل الدخول -->
+<div class="login-container" id="loginDiv">
+  <div class="login-box">
+    <h2>تسجيل الدخول</h2>
+    <input id="username" placeholder="اسم المستخدم">
+    <input id="password" type="password" placeholder="كلمة المرور">
+    <button onclick="login()">دخول</button>
+
+    <!-- === إضافة: دخول كمواطن === -->
+    <button onclick="loginCitizen()" style="background:#6b7280;margin-top:6px">
+      دخول كمواطن
+    </button>
+
+    <p id="loginMsg" style="color:red"></p>
+  </div>
+</div>
+
+<!-- الصفحة الرئيسية -->
+<div class="main-container" id="mainDiv" style="display:none">
+
+<h2>الرقابة و التفتيش - مقاطعة السمو</h2>
+
+<div>
+<button onclick="showAddForm()" id="addBtn">إضافة</button>
+<button onclick="logout()">تسجيل خروج</button>
+</div>
+
+<div class="search-box">
+  <input id="searchInput" placeholder="البحث من عن طريق الاسم او الكود.! " onkeyup="renderTable()">
+</div>
+
+<div class="filter-buttons">
+<button onclick="filterRank('الكل')">الكل</button>
+<button onclick="filterRank('رئيس لجنة الرقابة')">رئيس لجنه الرقابة</button>
+<button onclick="filterRank('مبرمج السيرفر')">مبرمج السيرفر</button>
+<button onclick="filterRank('ادمن+')">ادمن+</button>
+<button onclick="filterRank('ادمن')">ادمن</button>
+<button onclick="filterRank('مشرف+')">مشرف+</button>
+<button onclick="filterRank('مشرف')">مشرف</button>
+<button onclick="filterRank('الدعم الفني')">الدعم الفني</button>
+<button onclick="filterRank('الدعم و المساعده')">الدعم و المساعده</button>
+<button onclick="filterRank('لم يتم التحديد')"> لم يتم التحديد</button>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>الكود</th>
+<th>الاسم</th>
+<th>الرتبة</th>
+<th>الحالة</th>
+<th>إجراءات</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+
+</div>
+
+<!-- إضافة -->
+<div id="addForm" class="modal">
+<div class="modal-box">
+<h3>إضافة شخص</h3>
+<input id="addCode" placeholder="الكود">
+<input id="addName" placeholder="الاسم">
+<select id="addRank">
+<option>لم يتم التحديد</option>
+<option>رئيس لجنة الرقابة</option>
+<option>مبرمج السيرفر</option>
+<option>ادمن+</option>
+<option>ادمن</option>
+<option>مشرف+</option>
+<option>مشرف</option>
+<option>الدعم الفني</option>
+<option>الدعم و المساعده</option>
+</select>
+<button onclick="addEntry()">حفظ</button>
+<button onclick="closeAddForm()">إلغاء</button>
+</div>
+</div>
+
+<!-- تعديل -->
+<div id="editForm" class="modal">
+<div class="modal-box">
+<h3>تعديل</h3>
+<input id="editCode">
+<input id="editName">
+<select id="editRank">
+<option>لم يتم التحديد</option>
+<option>رئيس لجنة الرقابة</option>
+<option>مبرمج السيرفر</option>
+<option>ادمن+</option>
+<option>ادمن</option>
+<option>مشرف+</option>
+<option>مشرف</option>
+<option>الدعم الفني</option>
+<option>الدعم و المساعده</option>
+</select>
+<select id="editStatus">
+<option>بالخدمة</option>
+<option>إجازة</option>
+<option>موقوف</option>
+</select>
+<button onclick="saveEdit()">حفظ</button>
+<button onclick="closeEditForm()">إلغاء</button>
+</div>
+</div>
+
+<!-- حذف -->
+<div id="deleteModal" class="modal">
+<div class="modal-box">
+<h3>تأكيد الحذف</h3>
+<p>هل أنت متأكد من الحذف؟</p>
+<button style="background:#a83232" onclick="confirmDelete()">حذف</button>
+<button onclick="closeDelete()">إلغاء</button>
+</div>
+</div>
+
+<script>
+const LOGIN_KEY="mechanic_logged_in";
+let entries=[];
+let currentFilter="الكل";
+let editIndex=null;
+let deleteIndex=null;
+
+/* === إضافة === */
+let isCitizen=false;
+
+/* تحميل */
+window.onload=()=>{
+  if(localStorage.getItem(LOGIN_KEY)==="true"){
+    loginDiv.style.display="none";
+    mainDiv.style.display="flex";
+  }
+  let data=localStorage.getItem("mechanicEntries");
+  if(data) entries=JSON.parse(data);
+  renderTable();
+};
+
+function save(){
+  localStorage.setItem("mechanicEntries",JSON.stringify(entries));
+}
+
+/* دخول */
+function login(){
+  if(username.value==="smu4455" && password.value==="smu4455"){
+    isCitizen=false;
+    localStorage.setItem(LOGIN_KEY,"true");
+    loginDiv.style.display="none";
+    mainDiv.style.display="flex";
+    addBtn.style.display="inline-block";
+  }else loginMsg.innerText="بيانات خاطئة";
+}
+
+/* === إضافة: دخول مواطن === */
+function loginCitizen(){
+  isCitizen=true;
+  loginDiv.style.display="none";
+  mainDiv.style.display="flex";
+  addBtn.style.display="none";
+}
+
+/* خروج */
+function logout(){
+  localStorage.removeItem(LOGIN_KEY);
+  location.reload();
+}
+
+/* إضافة */
+function showAddForm(){
+  if(isCitizen) return;
+  addForm.style.display="flex";
+}
+function closeAddForm(){addForm.style.display="none";}
+
+function addEntry(){
+  if(isCitizen) return;
+  if(!addCode.value||!addName.value) return alert("كمل البيانات");
+  entries.push({
+    code:addCode.value,
+    name:addName.value,
+    rank:addRank.value,
+    status:"بالخدمة"
+  });
+  save();
+  renderTable();
+  closeAddForm();
+}
+
+/* فلترة */
+function filterRank(r){currentFilter=r;renderTable();}
+
+/* جدول */
+function renderTable(){
+  let q=searchInput.value.toLowerCase();
+  tbody.innerHTML="";
+  entries.forEach((e,i)=>{
+    if((currentFilter==="الكل"||e.rank===currentFilter)
+    &&(e.name.toLowerCase().includes(q)||e.code.toLowerCase().includes(q))){
+      tbody.innerHTML+=`
+      <tr>
+        <td>${e.code}</td>
+        <td>${e.name}</td>
+        <td>${e.rank}</td>
+        <td>${e.status}</td>
+        <td>
+          ${isCitizen ? "" : `
+          <button onclick="editEntry(${i})">✏️</button>
+          <button onclick="openDelete(${i})">🗑️</button>`}
+        </td>
+      </tr>`;
+    }
+  });
+}
+
+/* تعديل */
+function editEntry(i){
+  if(isCitizen) return;
+  editIndex=i;
+  let e=entries[i];
+  editCode.value=e.code;
+  editName.value=e.name;
+  editRank.value=e.rank;
+  editStatus.value=e.status;
+  editForm.style.display="flex";
+}
+function closeEditForm(){editForm.style.display="none";}
+function saveEdit(){
+  let e=entries[editIndex];
+  e.code=editCode.value;
+  e.name=editName.value;
+  e.rank=editRank.value;
+  e.status=editStatus.value;
+  save();renderTable();closeEditForm();
+}
+
+/* حذف */
+function openDelete(i){
+  if(isCitizen) return;
+  deleteIndex=i;
+  deleteModal.style.display="flex";
+}
+function closeDelete(){
+  deleteModal.style.display="none";
+  deleteIndex=null;
+}
+function confirmDelete(){
+  if(deleteIndex!==null){
+    entries.splice(deleteIndex,1);
+    save();
+    renderTable();
+    closeDelete();
+  }
+}
+</script>
+
+</body>
+</html>
